@@ -1,0 +1,8 @@
+# Used by main.py (GeoJSON conversion)
+geopandas>=0.14.0
+
+# Python bindings for GDAL — required by converter.py (`from osgeo import ogr`).
+# Install the GDAL C library first (so `gdal-config` is available), then:
+#   pip install GDAL
+# On macOS: `brew install gdal` then retry pip. Conda users: install `gdal` from conda-forge.
+GDAL>=3.8.0
