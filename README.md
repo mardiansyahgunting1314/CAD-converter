@@ -62,7 +62,7 @@ Release notes are published on the [GitHub Releases page](https://github.com/mar
 
 ## Contributor / Author
 
-This repository is authored and maintained by **Mardiansyah Gunting** only. Release notes and project documentation credit this maintainer as the sole contributor.
+This repository is authored and maintained by [Mardiansyah Gunting](https://github.com/mardiansyahgunting1314) (mardiansyah.gunting@gmail.com) only. Release notes and project documentation credit this maintainer as the sole contributor. See [CONTRIBUTORS.md](CONTRIBUTORS.md) for contributor details.
 
 ## Project layout
 
