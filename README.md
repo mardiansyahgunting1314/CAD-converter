@@ -1,20 +1,28 @@
 # CAD Converter
 
-Small Python utilities to convert **AutoCAD DWG/DXF** into **Esri Shapefile** or **GeoJSON**, using **GDAL** (via `osgeo.ogr`) and **GeoPandas**.
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Release](https://img.shields.io/badge/release-v0.1.0-orange)](https://github.com/mardiansyahgunting1314/CAD-converter/releases/latest)
+
+Small Python utilities to convert **AutoCAD DWG/DXF** into **Esri Shapefile** or **GeoJSON** using **GDAL** (via `osgeo.ogr`) and **GeoPandas**.
 
 ## Features
 
-- **`converter.py`** — Reads DWG or DXF with OGR and writes one Shapefile per CAD layer.
-- **`main.py`** — Reads CAD through GeoPandas, optionally assigns a CRS when the drawing has none, reprojects to WGS 84 (EPSG:4326), and writes GeoJSON.
+- `converter.py` — reads DWG or DXF with OGR and writes one Shapefile per CAD layer.
+- `main.py` — reads CAD through GeoPandas, optionally assigns a CRS when the drawing has none, reprojects to WGS 84 (EPSG:4326), and writes GeoJSON.
+- `requirements.txt` — minimum Python dependencies.
+- `.github/release.yml` — GitHub Release note categories.
 
 ## Requirements
 
-- Python 3.10+ recommended (3.13 works if wheels exist for your platform).
-- A working **GDAL** stack: the `GDAL` PyPI package supplies `osgeo.ogr`; GeoPandas uses GDAL/Fiona under the hood.
+- Python 3.10+ recommended (Python 3.13 works when compatible wheels are available).
+- A working **GDAL** stack:
+  - the `GDAL` PyPI package provides `osgeo.ogr`;
+  - GeoPandas uses GDAL/Fiona under the hood.
 
-On some systems, install GDAL (the C library) first, then install Python packages. If `pip install GDAL` fails, use your OS package manager or a **conda** environment with `gdal` and `geopandas` from the **conda-forge** channel.
+On some systems, install the GDAL C library first, then install the Python packages. If `pip install GDAL` fails, use your OS package manager or a **conda** environment with `gdal` and `geopandas` from the **conda-forge** channel.
 
-## Setup
+## Installation
 
 ```bash
 python -m venv .venv
@@ -24,32 +32,55 @@ pip install -r requirements.txt
 
 ## Usage
 
-**Shapefile (per layer)** — edit the paths in `converter.py` under `if __name__ == "__main__"`, then:
+### Shapefile (one file per layer)
+
+Edit the paths in the `if __name__ == "__main__"` block of `converter.py`, then run:
 
 ```bash
 python converter.py
 ```
 
-**GeoJSON (single file, WGS 84)** — set input path, output path, and EPSG in `main.py` under `if __name__ == "__main__"`, then:
+### GeoJSON (single file, WGS 84)
+
+Set the input path, output path, and EPSG code in the `if __name__ == "__main__"` block of `main.py`, then run:
 
 ```bash
 python main.py
 ```
 
-DWG support depends on your GDAL build; if DWG is unavailable, export from CAD to **DXF** and use that as input.
+DWG support depends on the GDAL build. If DWG is unavailable, export the drawing to **DXF** and use that as input.
+
+## Releases
+
+Release notes are published on the [GitHub Releases page](https://github.com/mardiansyahgunting1314/CAD-converter/releases).
+
+- The current release is **v0.1.0**.
+- Version history is recorded in [CHANGELOG.md](CHANGELOG.md).
+- Release note categories are configured in [`.github/release.yml`](.github/release.yml).
+- The release procedure is documented in [RELEASE.md](RELEASE.md).
+- A reusable note template is available in [`.github/RELEASE_TEMPLATE.md`](.github/RELEASE_TEMPLATE.md).
+
+## Contributor / Author
+
+This repository is authored and maintained by **Mardiansyah Gunting** only. Release notes and project documentation credit this maintainer as the sole contributor.
 
 ## Project layout
 
-- `converter.py`: DWG/DXF → Shapefile (OGR)
-- `main.py`: DWG/DXF → GeoJSON (GeoPandas)
-- `requirements.txt`: Python dependencies
-- `TODO.md`: Checklist and files to customize
+- `converter.py`: DWG/DXF → Shapefile (OGR).
+- `main.py`: DWG/DXF → GeoJSON (GeoPandas).
+- `requirements.txt`: Python dependencies.
+- `CHANGELOG.md`: version history.
+- `RELEASE.md`: GitHub Release procedure.
+- `.github/`: GitHub Release configuration and note template.
+- `TODO.md`: setup checklist.
+- `.gitignore`: ignores caches, environments, IDE files, CAD binaries, and generated GIS outputs.
 
 ## Notes
 
-- Large `.dwg` / `.dxf` and typical GIS outputs are ignored by Git via `.gitignore`; keep samples local or use Git LFS if you must track binaries.
-- See **`TODO.md`** for a concrete checklist (paths to change, GDAL install tips, optional license/CI).
+- Large `.dwg`/`.dxf` files and typical GIS outputs are ignored by Git. Keep samples local or use Git LFS if binaries must be tracked.
+- IDE metadata is ignored by Git. Remove it from the index if it should not be published.
+- Files ignored by Git that were committed earlier remain in Git history until they are removed from the index in a new commit.
 
 ## License
 
-Specify a license in a `LICENSE` file when you publish this repository.
+Released under the [MIT License](LICENSE).
