@@ -7,8 +7,17 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
 ### Added
-- Planned improvements and bug fixes will be listed here.
+- Command-line arguments for input and output paths, and `--assumed-crs` for GeoJSON conversion.
+- `base.py` with the shared `CadConverter` base class and `ConversionError`.
+- Unit tests in `tests/`.
+
+### Changed
+- Converters are now classes: `ShapefileConverter` and `GeoJsonConverter`.
+- No CRS is assumed by default. A drawing without CRS metadata needs `--assumed-crs`.
+- Failed conversions exit with status 1.
 
 ## [0.1.0] - 2026-12-20
 
@@ -27,5 +36,6 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ### Notes
 - DWG driver availability depends on the local GDAL build. Use DXF when DWG support is unavailable.
 
-[Unreleased]: https://github.com/mardiansyahgunting1314/CAD-converter/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/mardiansyahgunting1314/CAD-converter/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/mardiansyahgunting1314/CAD-converter/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mardiansyahgunting1314/CAD-converter/releases/tag/v0.1.0

@@ -1,8 +1,8 @@
 # CAD Converter
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-blue)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v0.1.0-orange)](https://github.com/mardiansyahgunting1314/CAD-converter/releases/latest)
+[![Release](https://img.shields.io/badge/release-v0.2.0-orange)](https://github.com/mardiansyahgunting1314/CAD-converter/releases/latest)
 
 Small Python utilities to convert **AutoCAD DWG/DXF** into **Esri Shapefile** or **GeoJSON** using **GDAL** (via `osgeo.ogr`) and **GeoPandas**.
 
@@ -10,12 +10,13 @@ Small Python utilities to convert **AutoCAD DWG/DXF** into **Esri Shapefile** or
 
 - `converter.py` — reads DWG or DXF with OGR and writes one Shapefile per CAD layer.
 - `main.py` — reads CAD through GeoPandas, optionally assigns a CRS when the drawing has none, reprojects to WGS 84 (EPSG:4326), and writes GeoJSON.
+- `base.py` — the shared `CadConverter` base class and `ConversionError`.
 - `requirements.txt` — minimum Python dependencies.
 - `.github/release.yml` — GitHub Release note categories.
 
 ## Requirements
 
-- Python 3.10+ recommended (Python 3.13 works when compatible wheels are available).
+- Python 3.9+ (newer versions work when compatible GDAL wheels are available).
 - A working **GDAL** stack:
   - the `GDAL` PyPI package provides `osgeo.ogr`;
   - GeoPandas uses GDAL/Fiona under the hood.
@@ -34,19 +35,29 @@ pip install -r requirements.txt
 
 ### Shapefile (one file per layer)
 
-Edit the paths in the `if __name__ == "__main__"` block of `converter.py`, then run:
-
 ```bash
-python converter.py
+python converter.py drawing.dxf output_folder
 ```
+
+Without arguments it reads `input.dwg` and writes to `./input`.
 
 ### GeoJSON (single file, WGS 84)
 
-Set the input path, output path, and EPSG code in the `if __name__ == "__main__"` block of `main.py`, then run:
+```bash
+python main.py drawing.dxf output.geojson --assumed-crs 32750
+```
+
+Without arguments it reads `input.dwg` and writes `output.geojson`. `--assumed-crs` is the EPSG code of the drawing coordinates and is used only when the file has no CRS. There is no default: without it, a drawing with no CRS is rejected.
+
+Both commands exit with status 1 when the conversion fails.
+
+## Tests
 
 ```bash
-python main.py
+python -m unittest discover -s tests
 ```
+
+The tests mock GDAL and GeoPandas.
 
 DWG support depends on the GDAL build. If DWG is unavailable, export the drawing to **DXF** and use that as input.
 
@@ -54,7 +65,7 @@ DWG support depends on the GDAL build. If DWG is unavailable, export the drawing
 
 Release notes are published on the [GitHub Releases page](https://github.com/mardiansyahgunting1314/CAD-converter/releases).
 
-- The current release is **v0.1.0**.
+- The current release is **v0.2.0**.
 - Version history is recorded in [CHANGELOG.md](CHANGELOG.md).
 - Release note categories are configured in [`.github/release.yml`](.github/release.yml).
 - The release procedure is documented in [RELEASE.md](RELEASE.md).
@@ -68,6 +79,8 @@ This repository is authored and maintained by [Mardiansyah Gunting](https://gith
 
 - `converter.py`: DWG/DXF → Shapefile (OGR).
 - `main.py`: DWG/DXF → GeoJSON (GeoPandas).
+- `base.py`: shared converter base class.
+- `tests/`: unit tests.
 - `requirements.txt`: Python dependencies.
 - `CHANGELOG.md`: version history.
 - `RELEASE.md`: GitHub Release procedure.

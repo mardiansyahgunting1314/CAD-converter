@@ -13,8 +13,7 @@ Use this list when setting up or polishing this project.
 
 ## Files to customize
 
-- `converter.py`: set `file_input` and the output folder in the `if __name__ == "__main__"` block; adjust layer naming if custom output names are needed.
-- `main.py`: set `file_input`, `file_output`, and `epsg_awal` in the `if __name__ == "__main__"` block to match your CAD file and coordinate system.
+- No source edits are needed: pass paths and `--assumed-crs` on the command line (see the README).
 
 ## Git and large files
 

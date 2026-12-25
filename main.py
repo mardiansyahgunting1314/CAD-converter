@@ -1,61 +1,85 @@
-import geopandas as gpd
-import warnings
+"""Convert a DWG or DXF file to GeoJSON in WGS 84 (GeoPandas)."""
+
+import argparse
+from typing import Any, List, Optional
+
+from base import CadConverter, ConversionError
+
+DEFAULT_INPUT = "input.dwg"
+DEFAULT_OUTPUT = "output.geojson"
 
 
-def convert_cad_to_geojson(input_file, output_file, assumed_crs=None):
-    print(f"Reading CAD file: {input_file}...")
+class GeoJsonConverter(CadConverter):
+    """Writes the whole drawing to a single GeoJSON file reprojected to EPSG:4326."""
 
-    try:
-        # Read using GeoPandas (DXF is supported out of the box, and DWG if your GDAL driver supports it)
-        # The 'layer' parameter can be adjusted if you want to extract a specific layer
-        # (e.g. layer='entities').
-        gdf = gpd.read_file(input_file)
+    TARGET_EPSG = 4326
 
-        # 1. Detecting the global spatial reference (CRS)
+    def __init__(
+        self,
+        input_path: str,
+        output_path: str,
+        assumed_crs: Optional[int] = None,
+        gpd: Any = None,
+    ) -> None:
+        super().__init__(input_path, output_path)
+        self.assumed_crs = assumed_crs
+        self._gpd = gpd
+
+    def convert(self) -> None:
+        gpd = self._gpd
+        if gpd is None:
+            import geopandas as gpd
+
+        print(f"Reading CAD file: {self.input_path}...")
+        # DXF is supported out of the box, DWG only if your GDAL driver supports it
+        gdf = gpd.read_file(self.input_path)
+        self._ensure_crs(gdf)
+
+        print("Reprojecting geometry coordinates to WGS 84 (EPSG:4326)...")
+        gdf_wgs84 = gdf.to_crs(epsg=self.TARGET_EPSG)
+
+        gdf_wgs84.to_file(self.output_path, driver="GeoJSON")
+        print(f"[SUCCESS] Conversion completed and saved to: {self.output_path}")
+
+    def _ensure_crs(self, gdf: Any) -> None:
+        """Keep the embedded CRS, or apply the assumed one when there is none."""
         current_crs = gdf.crs
-
         if current_crs:
             print(f"[SUCCESS] Detected embedded CRS: {current_crs.name} ({current_crs.srs})")
-        else:
-            print("[WARNING] No spatial reference (CRS) detected in the DWG/DXF file.")
-            print("CAD files are often drawn without coordinate system metadata.")
+            return
 
-            if assumed_crs:
-                print(f"[INFO] Applying the assumed/provided CRS: EPSG:{assumed_crs}")
-                # Set the initial CRS (this does not reproject; it tells GeoPandas what coordinates mean)
-                gdf.set_crs(epsg=assumed_crs, inplace=True, allow_override=True)
-            else:
-                raise ValueError(
-                    "Failed to process: you must provide 'assumed_crs' "
-                    "(e.g. 32750 for UTM zone 50S) because the CAD file has no CRS metadata."
-                )
+        print("[WARNING] No spatial reference (CRS) detected in the DWG/DXF file.")
+        print("CAD files are often drawn without coordinate system metadata.")
+        if not self.assumed_crs:
+            raise ConversionError(
+                "Failed to process: you must provide 'assumed_crs' with --assumed-crs "
+                "(e.g. 32750 for UTM zone 50S) because the CAD file has no CRS metadata."
+            )
+        print(f"[INFO] Applying the assumed/provided CRS: EPSG:{self.assumed_crs}")
+        # This does not reproject; it tells GeoPandas what the coordinates mean
+        gdf.set_crs(epsg=self.assumed_crs, inplace=True, allow_override=True)
 
-        # 2. Reprojecting to WGS 84 (EPSG:4326)
-        print("Reprojecting geometry coordinates to WGS 84 (EPSG:4326)...")
-        gdf_wgs84 = gdf.to_crs(epsg=4326)
 
-        # GeoPandas sometimes reads CAD with a Z dimension (3D). GeoJSON in WGS84 is typically 2D.
-        # If you encounter geometry errors during export, you can use this line to force 2D:
-        # force_2d_wkb = lambda geom: wkb.loads(wkb.dumps(geom, output_dimension=2))
+def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Convert DWG/DXF to GeoJSON (WGS 84).")
+    parser.add_argument("input", nargs="?", default=DEFAULT_INPUT,
+                        help=f"DWG or DXF file (default: {DEFAULT_INPUT})")
+    parser.add_argument("output", nargs="?", default=DEFAULT_OUTPUT,
+                        help=f"GeoJSON file to write (default: {DEFAULT_OUTPUT})")
+    parser.add_argument("--assumed-crs", type=int, metavar="EPSG",
+                        help="EPSG code to apply when the drawing has no CRS (e.g. 32750)")
+    return parser.parse_args(argv)
 
-        # 3. Saving to GeoJSON
-        gdf_wgs84.to_file(output_file, driver="GeoJSON")
-        print(f"[SUCCESS] Conversion completed and saved to: {output_file}")
 
-    except Exception as e:
+def main(argv: Optional[List[str]] = None) -> int:
+    args = parse_args(argv)
+    try:
+        GeoJsonConverter(args.input, args.output, args.assumed_crs).convert()
+    except Exception as e:  # GDAL and pyproj raise many types; report them all
         print(f"[ERROR] An error occurred: {e}")
+        return 1
+    return 0
 
 
-# ==========================================
-# USAGE
-# ==========================================
 if __name__ == "__main__":
-    # Set paths to your DWG or DXF (DXF if your GDAL build has no DWG driver).
-    file_input = "input.dwg"
-    file_output = "output.geojson"
-
-    # If the CAD file has no CRS metadata, set the EPSG code for the coordinates
-    # (e.g. UTM zone for your region). Use None if CRS is already embedded.
-    epsg_awal = 32750
-
-    convert_cad_to_geojson(file_input, file_output, assumed_crs=epsg_awal)
+    raise SystemExit(main())
